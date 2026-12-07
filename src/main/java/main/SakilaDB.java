@@ -154,8 +154,14 @@ public class SakilaDB extends Application{
 		for(int i=0; i<currentColumns.size(); i++) {
 			String colName = currentColumns.get(i);
 			
-			if(!isUpdate && colName.equalsIgnoreCase("id")) {
-				continue;
+			if(!isUpdate) {
+				if(i == 0 && colName.contains("id") || colName.equalsIgnoreCase("last_update")) {
+					continue;
+				}
+			}else {
+				if(colName.equalsIgnoreCase("last_update")) {
+					continue;
+				}
 			}
 			
 			activeColumns.add(colName);
@@ -220,14 +226,6 @@ public class SakilaDB extends Application{
 		
 		dialog.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
 		
-		String pkColumn = null;
-		
-//		if(!tableName.equals("countrylanguage")) {
-//			pkColumn = currentColumns.isEmpty() ? "ID" : currentColumns.get(0);
-//			dialog.setHeaderText("Ievadi " + pkColumn.toLowerCase() + " lai dzēstu: ");
-//		} else {
-//			dialog.setHeaderText("Ievadi nepieciešamos datus, lai dzēstu: ");
-//		}
 		
 		
 		
@@ -237,33 +235,19 @@ public class SakilaDB extends Application{
 		grid.setVgap(10);
 		grid.setPadding(new Insets(20));
 		List<String> pkColumns = new ArrayList<>();
-		List<String> valodas = new ArrayList<>();
 		List<TextField> textFields = new ArrayList<>();
 		
 		pkColumns.add(currentColumns.isEmpty() ? "ID" : currentColumns.get(0));
 		
 		
-		
-		if(tableName.equals("countrylanguage"))
-		{
-			
-			for(int i=0; i<2; i++) {
-				String colName = currentColumns.get(i);
-				valodas.add(currentColumns.get(i));
-				grid.add(new Label(colName+": "), 0, i);
-				TextField tf = new TextField();
-				textFields.add(tf);
-				grid.add(tf, 1, i);
-			}
-		} else {
-			for(int i=0; i<pkColumns.size(); i++) {
-				String colName = pkColumns.get(i);
-				grid.add(new Label(colName+": "), 0, i);
-				TextField tf = new TextField();
-				textFields.add(tf);
-				grid.add(tf, 1, i);
-			}
+		for(int i=0; i<pkColumns.size(); i++) {
+			String colName = pkColumns.get(i);
+			grid.add(new Label(colName+": "), 0, i);
+			TextField tf = new TextField();
+			textFields.add(tf);
+			grid.add(tf, 1, i);
 		}
+		
 		
 		dialog.getDialogPane().setContent(grid);
 		Button okButton = (Button)dialog.getDialogPane().lookupButton(ButtonType.OK);
@@ -279,10 +263,7 @@ public class SakilaDB extends Application{
 				
 				int rowsAffected = 0;
 				
-				if(tableName.equals("countrylanguage")) {
-				rowsAffected = DeleteOperations.deleteRecordCountryL(con, tableName, 
-						valodas.get(0), valodas.get(1), validPkValues.get(0));
-				} else rowsAffected = DeleteOperations.deleteRecord(con, tableName, 
+				rowsAffected = DeleteOperations.deleteRecord(con, tableName, 
 						pkColumns.get(0), validPkValues.get(0));
 				
 				if(rowsAffected > 0){
