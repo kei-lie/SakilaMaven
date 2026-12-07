@@ -159,7 +159,7 @@ public class SakilaDB extends Application{
 					continue;
 				}
 			}else {
-				if(colName.equalsIgnoreCase("last_update")) {
+				if(colName.equalsIgnoreCase("last_update") || colName.equalsIgnoreCase("create_date")) {
 					continue;
 				}
 			}
