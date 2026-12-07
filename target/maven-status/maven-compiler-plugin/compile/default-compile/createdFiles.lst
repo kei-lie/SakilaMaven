@@ -1,0 +1,9 @@
+db\TestConnection.class
+main\Launcher.class
+main\SakilaDB.class
+db\DatabaseConnection.class
+operation\DeleteOperations.class
+operation\ViewManager.class
+operation\SelectOperation.class
+operation\InsertOperations.class
+operation\UpdateOperations.class
