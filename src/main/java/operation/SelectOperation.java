@@ -25,6 +25,8 @@ public class SelectOperation {
 		= FXCollections.observableArrayList();
 		
 		String sql = "SELECT * FROM "+ tableName;
+		
+		
 		try (Statement st = con.createStatement(); 
 				ResultSet rs = st.executeQuery(sql)) {
 			ResultSetMetaData meta = rs.getMetaData();

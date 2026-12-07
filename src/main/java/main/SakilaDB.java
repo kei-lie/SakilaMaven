@@ -39,6 +39,7 @@ public class SakilaDB extends Application{
 	private ComboBox<String> tableSelector
 	=new ComboBox<>();
 	
+	private Button btnLimit = new Button("Ierobežot(LIMIT)");
 	private Button btnSelect = new Button("Atlasīt (SELECT)");
 	private Button btnInsert = new Button("Ievietot (INSERT)");
 	private Button btnUpdate = new Button("Atjaunot (UPDATE)");
@@ -78,6 +79,8 @@ public class SakilaDB extends Application{
 		btnUpdate.setOnAction(e -> showInsertUpdateDialog(true));
 		btnDelete.setOnAction(e -> performDelete());
 		
+		btnLimit.setOnAction(e -> limitSelect());
+		
 		tableSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
 			boolean isSeperator = (newVal == null || newVal.startsWith("---"));
 			btnSelect.setDisable(isSeperator);
@@ -91,9 +94,12 @@ public class SakilaDB extends Application{
 		
 		topBox.setPadding(new Insets(10));
 		
+		HBox midBox = new HBox(10, btnLimit);
+		midBox.setPadding(new Insets(10));
+		
 		HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
 		
-		VBox root = new VBox(10, topBox, table, bottomBox);
+		VBox root = new VBox(10, topBox,midBox, table, bottomBox);
 		stage.setScene(new Scene(root, 900, 600));
 		stage.setTitle("Sakila DB APP");
 		stage.getIcons().add(new Image(getClass().getResourceAsStream("/icon.png")));
@@ -110,6 +116,35 @@ public class SakilaDB extends Application{
 		} catch(Exception e) {
 			showAlert("Kļūda atlasot datus", e.getMessage());
 		}
+	}
+	
+	private void limitSelect() {
+		Alert dialog = new Alert(Alert.AlertType.INFORMATION);
+		dialog.setTitle("Limits");
+		
+		dialog.setHeaderText("Kādu limitu likt?");
+		
+		dialog.getButtonTypes().setAll(ButtonType.OK, ButtonType.CANCEL);
+
+		List<TextField> textFields = new ArrayList<>();
+		
+		int gridRow =0;
+		
+		GridPane grid = new GridPane();
+		grid.setHgap(10);
+		grid.setVgap(10);
+		grid.setPadding(new Insets(20));
+		
+		grid.add(new Label("Limits: "), 0, gridRow);
+		TextField tf = new TextField();
+		textFields.add(tf);
+		
+		grid.add(tf, 1, gridRow);
+		
+		dialog.getDialogPane().setContent(grid);
+		
+		dialog.showAndWait();
+		
 	}
 	
 	private void showAlert(String title, String msg) {
