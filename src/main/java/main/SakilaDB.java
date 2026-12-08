@@ -45,6 +45,7 @@ public class SakilaDB extends Application{
 	private Button btnUpdate = new Button("Atjaunot (UPDATE)");
 	private Button btnDelete = new Button("Dzēst (DELETE)");
 	
+	//Lekcijas beigu commitam
 	private boolean limited = false;
 	private int limitValue = 0;
 	
