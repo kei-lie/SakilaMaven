@@ -119,6 +119,9 @@ public class SakilaDB extends Application{
 	}
 	
 	private void limitSelect() {
+		
+		//Limitēšana
+		
 		Alert dialog = new Alert(Alert.AlertType.INFORMATION);
 		dialog.setTitle("Limits");
 		
