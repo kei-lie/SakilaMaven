@@ -45,6 +45,8 @@ public class SakilaDB extends Application{
 	private Button btnUpdate = new Button("Atjaunot (UPDATE)");
 	private Button btnDelete = new Button("Dzēst (DELETE)");
 	
+	private boolean limited = false;
+	private int limitValue = 0;
 	
 	public static void main(String[] args) {
 		launch(args);
@@ -112,16 +114,15 @@ public class SakilaDB extends Application{
 		if(selectedTable == null || selectedTable.startsWith("---")) return;
 		
 		try {
-			currentColumns = SelectOperation.populateTable(con, selectedTable, table);
+			if(!limited) {
+				currentColumns = SelectOperation.populateTable(con, selectedTable, table);
+			} else currentColumns = SelectOperation.populateTableLimit(con, selectedTable, table, limitValue);
 		} catch(Exception e) {
 			showAlert("Kļūda atlasot datus", e.getMessage());
 		}
 	}
 	
 	private void limitSelect() {
-		
-		//Limitēšana
-		
 		Alert dialog = new Alert(Alert.AlertType.INFORMATION);
 		dialog.setTitle("Limits");
 		
@@ -131,22 +132,48 @@ public class SakilaDB extends Application{
 
 		List<TextField> textFields = new ArrayList<>();
 		
-		int gridRow =0;
 		
 		GridPane grid = new GridPane();
 		grid.setHgap(10);
 		grid.setVgap(10);
 		grid.setPadding(new Insets(20));
 		
-		grid.add(new Label("Limits: "), 0, gridRow);
+		grid.add(new Label("Limits: "), 0, 0);
 		TextField tf = new TextField();
 		textFields.add(tf);
 		
-		grid.add(tf, 1, gridRow);
+		grid.add(tf, 1, 0);
 		
 		dialog.getDialogPane().setContent(grid);
 		
 		dialog.showAndWait();
+		
+		Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
+		
+		okButton.addEventFilter(ActionEvent.ACTION, event -> {
+			try {
+				limited = true;
+				System.out.println("Limita ievadīšanas uzsākšana");
+				
+				String limit = textFields.get(0).getText();
+				int rawValue = Integer.parseInt(limit);
+				limitValue = rawValue;
+				
+				System.out.println("Limita norādīšana veiksmīga");
+				
+				if(limitValue <= 0) {
+					showAlert("Kļūda!", "Limits nevar būt vienāds vai mazāks par 0!");
+					event.consume();
+				} else {
+					showAlert("Veiksmīgs!", "Limits ir norādīts.");
+				}
+				
+				loadData();
+			} catch(Exception e) {
+				showAlert("SQL kļūda", e.getMessage());
+				event.consume();
+			}
+		});
 		
 	}
 	
