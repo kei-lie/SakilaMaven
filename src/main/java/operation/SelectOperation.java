@@ -16,7 +16,7 @@ import javafx.scene.control.TableView;
 
 public class SelectOperation {
 	public static List<String> populateTable(Connection con, 
-	String tableName, TableView<ObservableList<String>> table)
+	String tableName, TableView<ObservableList<String>> table, Integer limit, String orderDirection)
 			throws SQLException {
 		List<String> columnNames = new ArrayList<>();
 		table.getColumns().clear();
@@ -27,8 +27,9 @@ public class SelectOperation {
 		String sql = "SELECT * FROM "+ tableName;
 		
 		
+		
 		try (Statement st = con.createStatement(); 
-				ResultSet rs = st.executeQuery(sql)) {
+				ResultSet rs = st.executeQuery("SELECT * FROM " + tableName)) {
 			ResultSetMetaData meta = rs.getMetaData();
 			int colCount = meta.getColumnCount();
 			
@@ -43,61 +44,35 @@ public class SelectOperation {
 				new SimpleStringProperty(param.getValue().get(j)));
 				table.getColumns().add(col);	
 			}
-				
-			while(rs.next()) {
-					ObservableList<String> row = 
-							FXCollections.observableArrayList();
-					for(int i=1; i<=colCount; i++) {
-					row.add(
-					rs.getString(i) == null ? "" : rs.getString(i));
-					}
-					data.add(row);
-			}
-			table.setItems(data);
 		}
+			
+			if(!columnNames.isEmpty()) {
+				if("ASC".equalsIgnoreCase(orderDirection) || "DESC".equalsIgnoreCase(orderDirection)) {
+					sql += " ORDER BY `" + columnNames.get(0) + "` " + orderDirection.toUpperCase();
+				}
+				
+				if(limit != null && limit > 0) {
+					sql += " LIMIT " + limit;
+				}
+				try (Statement st = con.createStatement(); 
+						ResultSet rs = st.executeQuery(sql)) {
+					int colCount = columnNames.size();
+					
+					while(rs.next()) {
+						ObservableList<String> row = 
+								FXCollections.observableArrayList();
+						for(int i=1; i<=colCount; i++) {
+						row.add(
+						rs.getString(i) == null ? "" : rs.getString(i));
+						}
+						data.add(row);
+				}
+				}
+			}
+			
+		table.setItems(data);
 		return columnNames;
 	}
 	
-	public static List<String> populateTableLimit(Connection con, 
-			String tableName, TableView<ObservableList<String>> table, int limit)
-					throws SQLException {
-				List<String> columnNames = new ArrayList<>();
-				table.getColumns().clear();
-				table.getItems().clear();
-				ObservableList<ObservableList<String>> data 
-				= FXCollections.observableArrayList();
-				
-				String sql = "SELECT * FROM "+ tableName + " LIMIT " + limit;
-				
-				
-				try (Statement st = con.createStatement(); 
-						ResultSet rs = st.executeQuery(sql)) {
-					ResultSetMetaData meta = rs.getMetaData();
-					int colCount = meta.getColumnCount();
-					
-					for(int i=1; i<=colCount; i++) {
-						final int j = i-1;
-						String colName = meta.getColumnName(i);
-						columnNames.add(colName);
-						
-						TableColumn<ObservableList<String>, 
-						String> col = new TableColumn<>(colName);
-						col.setCellValueFactory(param -> 
-						new SimpleStringProperty(param.getValue().get(j)));
-						table.getColumns().add(col);	
-					}
-						
-					while(rs.next()) {
-							ObservableList<String> row = 
-									FXCollections.observableArrayList();
-							for(int i=1; i<=colCount; i++) {
-							row.add(
-							rs.getString(i) == null ? "" : rs.getString(i));
-							}
-							data.add(row);
-					}
-					table.setItems(data);
-				}
-				return columnNames;
-			}
+	
 }

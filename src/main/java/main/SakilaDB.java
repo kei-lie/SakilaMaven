@@ -39,15 +39,18 @@ public class SakilaDB extends Application{
 	private ComboBox<String> tableSelector
 	=new ComboBox<>();
 	
-	private Button btnLimit = new Button("Ierobežot(LIMIT)");
 	private Button btnSelect = new Button("Atlasīt (SELECT)");
 	private Button btnInsert = new Button("Ievietot (INSERT)");
 	private Button btnUpdate = new Button("Atjaunot (UPDATE)");
 	private Button btnDelete = new Button("Dzēst (DELETE)");
-	
-	//Lekcijas beigu commitam
+
+	private Button btnLimit = new Button("Ierobežot(LIMIT)");
+	private Button btnAsc = new Button("ASC");
+	private Button btnDesc = new Button("DESC");
+
 	private boolean limited = false;
 	private int limitValue = 0;
+	private String sortDirection = null;
 	
 	public static void main(String[] args) {
 		launch(args);
@@ -83,6 +86,15 @@ public class SakilaDB extends Application{
 		btnDelete.setOnAction(e -> performDelete());
 		
 		btnLimit.setOnAction(e -> limitSelect());
+		btnAsc.setOnAction(e -> {
+			sortDirection = "ASC";
+			loadData();
+		});
+		
+		btnDesc.setOnAction(e -> {
+			sortDirection = "DESC";
+			loadData();
+		});
 		
 		tableSelector.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
 			boolean isSeperator = (newVal == null || newVal.startsWith("---"));
@@ -97,7 +109,7 @@ public class SakilaDB extends Application{
 		
 		topBox.setPadding(new Insets(10));
 		
-		HBox midBox = new HBox(10, btnLimit);
+		HBox midBox = new HBox(10, btnAsc, btnDesc, btnLimit);
 		midBox.setPadding(new Insets(10));
 		
 		HBox bottomBox = new HBox(10, btnInsert, btnUpdate, btnDelete);
@@ -115,9 +127,8 @@ public class SakilaDB extends Application{
 		if(selectedTable == null || selectedTable.startsWith("---")) return;
 		
 		try {
-			if(!limited) {
-				currentColumns = SelectOperation.populateTable(con, selectedTable, table);
-			} else currentColumns = SelectOperation.populateTableLimit(con, selectedTable, table, limitValue);
+			Integer activeLimit = limited ? limitValue : null;
+			currentColumns = SelectOperation.populateTable(con, selectedTable, table, activeLimit, sortDirection);
 		} catch(Exception e) {
 			showAlert("Kļūda atlasot datus", e.getMessage());
 		}
@@ -147,34 +158,34 @@ public class SakilaDB extends Application{
 		
 		dialog.getDialogPane().setContent(grid);
 		
-		dialog.showAndWait();
-		
 		Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
 		
 		okButton.addEventFilter(ActionEvent.ACTION, event -> {
+			String input = tf.getText().trim();
+			if(input.isEmpty()) {
+				showAlert("Kļūda!", "Ievadi skaitli, kas lielāks par nulli!");
+				event.consume();
+				return;
+			}
 			try {
-				limited = true;
-				System.out.println("Limita ievadīšanas uzsākšana");
-				
-				String limit = textFields.get(0).getText();
-				int rawValue = Integer.parseInt(limit);
-				limitValue = rawValue;
-				
-				System.out.println("Limita norādīšana veiksmīga");
+				int val = Integer.parseInt(input);
 				
 				if(limitValue <= 0) {
 					showAlert("Kļūda!", "Limits nevar būt vienāds vai mazāks par 0!");
 					event.consume();
-				} else {
-					showAlert("Veiksmīgs!", "Limits ir norādīts.");
-				}
+					return;
+				} 
 				
+				limitValue = val;
+				limited = true;
 				loadData();
-			} catch(Exception e) {
-				showAlert("SQL kļūda", e.getMessage());
+				
+			} catch(NumberFormatException e) {
+				showAlert("Kļūda", "Ievadi derīgu skaitli!");
 				event.consume();
 			}
 		});
+		dialog.showAndWait();
 		
 	}
 	
