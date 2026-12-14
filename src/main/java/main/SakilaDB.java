@@ -80,7 +80,11 @@ public class SakilaDB extends Application{
 			tableSelector.getItems().addAll(databaseView);
 		}
 		
-		btnSelect.setOnAction(e -> loadData());
+		btnSelect.setOnAction(e -> {
+			limited = false;
+			limitValue = 0;
+			loadData();
+			});
 		btnInsert.setOnAction(e -> showInsertUpdateDialog(false));
 		btnUpdate.setOnAction(e -> showInsertUpdateDialog(true));
 		btnDelete.setOnAction(e -> performDelete());
@@ -170,7 +174,7 @@ public class SakilaDB extends Application{
 			try {
 				int val = Integer.parseInt(input);
 				
-				if(limitValue <= 0) {
+				if(val <= 0) {
 					showAlert("Kļūda!", "Limits nevar būt vienāds vai mazāks par 0!");
 					event.consume();
 					return;
@@ -230,15 +234,16 @@ public class SakilaDB extends Application{
 		int gridRow = 0;
 		for(int i=0; i<currentColumns.size(); i++) {
 			String colName = currentColumns.get(i);
+			String lowerCol = colName.toLowerCase();
 			
 			if(!isUpdate) {
-				if(i == 0 && colName.contains("id") || colName.equalsIgnoreCase("last_update")) {
-					continue;
-				}
-			}else {
 				if(colName.equalsIgnoreCase("last_update") || colName.equalsIgnoreCase("create_date")) {
 					continue;
 				}
+			}
+			
+			if(!isUpdate && (lowerCol.equals(tableName.toLowerCase()+"_id") || (i == 0 && lowerCol.endsWith("_id")))) {
+				continue;
 			}
 			
 			activeColumns.add(colName);
@@ -264,7 +269,7 @@ public class SakilaDB extends Application{
 				}
 				
 				if(isUpdate) {
-					int rowAffected = UpdateOperations.updateRecord(con, tableName, currentColumns, values);
+					int rowAffected = UpdateOperations.updateRecord(con, tableName, activeColumns, values);
 					
 					if(rowAffected > 0) {
 						showAlert("Veiksmīgi!", "Ieraksts tika atjaunināts!");
